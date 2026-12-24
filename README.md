@@ -132,3 +132,5 @@ OCR 二维码解码使用随插件打包的 [jsQR](https://github.com/cozmo/jsQR
 - AI 识别结果可能出错，尤其是作者拼音、会议名、年份和 DOI。请以预览为准。
 - 不会自动访问 Crossref、Google Scholar 等外部检索源；检索能力来自模型自身的知识。
 - 需要 Zotero 7.0 及以上。
+## 特别鸣谢
+Deepseek Harness的coding
