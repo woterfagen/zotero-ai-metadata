@@ -1,0 +1,163 @@
+/* Styles scoped to the AI Metadata preference pane. */
+#aim-panel {
+  box-sizing: border-box;
+  max-width: 800px;
+  padding: 8px 16px 40px;
+  color: CanvasText;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+#aim-panel * {
+  box-sizing: border-box;
+}
+
+#aim-panel .aim-intro,
+#aim-panel .aim-section-intro,
+#aim-panel .aim-footnote {
+  margin: 0 0 14px;
+  opacity: 0.86;
+}
+
+#aim-panel .aim-section-intro {
+  margin-bottom: 10px;
+}
+
+#aim-panel .aim-section {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, CanvasText 18%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, Canvas 92%, CanvasText 8%);
+}
+
+#aim-panel .aim-section-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#aim-panel .aim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+#aim-panel .aim-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 12px;
+  min-width: 0;
+}
+
+#aim-panel .aim-field > label {
+  font-weight: 600;
+}
+
+#aim-panel .aim-input,
+#aim-panel .aim-select {
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, CanvasText 30%, transparent);
+  border-radius: 5px;
+  background: Canvas;
+  color: CanvasText;
+  font-size: 13px;
+}
+
+#aim-panel .aim-input:focus,
+#aim-panel .aim-select:focus,
+#aim-panel .aim-button:focus {
+  outline: 2px solid Highlight;
+  outline-offset: 1px;
+}
+
+#aim-panel .aim-help {
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0.75;
+}
+
+#aim-panel .aim-key-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+#aim-panel .aim-key-row .aim-input {
+  flex: 1;
+  min-width: 0;
+}
+
+#aim-panel .aim-button {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, CanvasText 30%, transparent);
+  border-radius: 5px;
+  background: color-mix(in srgb, Canvas 88%, CanvasText 12%);
+  color: CanvasText;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#aim-panel .aim-button:hover:not(:disabled) {
+  background: color-mix(in srgb, Canvas 82%, CanvasText 18%);
+}
+
+#aim-panel .aim-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+#aim-panel .aim-test-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 6px;
+  flex-wrap: wrap;
+}
+
+#aim-panel .aim-test-result {
+  font-size: 12px;
+  min-height: 18px;
+  word-break: break-word;
+}
+
+#aim-panel .aim-test-result.is-ok {
+  color: #1a7f37;
+}
+
+#aim-panel .aim-test-result.is-error {
+  color: #cf222e;
+}
+
+#aim-panel .aim-check-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 10px;
+  cursor: pointer;
+}
+
+#aim-panel .aim-check-line input {
+  margin-top: 3px;
+}
+
+#aim-panel .aim-footnote {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+#aim-panel .aim-hidden {
+  display: none;
+}
+
+@media (max-width: 660px) {
+  #aim-panel .aim-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

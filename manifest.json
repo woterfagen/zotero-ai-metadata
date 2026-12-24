@@ -1,0 +1,22 @@
+{
+  "manifest_version": 2,
+  "name": "Zotero AI Metadata",
+  "version": "1.0.3",
+  "description": "右键条目，用 AI 读取 PDF（先顺序读开头页，再首尾交替；OCR 兜底并解码二维码）并尽可能补全文献信息。支持 DeepSeek、OpenAI / ChatGPT 和任意 OpenAI 兼容接口。",
+  "author": "locals",
+  "homepage_url": "https://example.invalid/zotero-ai-metadata",
+  "icons": {
+    "48": "content/icons/icon48.png",
+    "96": "content/icons/icon96.png"
+  },
+  "applications": {
+    "zotero": {
+      "id": "zotero-ai-metadata@local",
+      "update_url": "https://example.invalid/zotero-ai-metadata/updates.json",
+      "strict_min_version": "7.0",
+      "strict_max_version": "11.*"
+    }
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["https://*/*", "http://*/*"]
+}

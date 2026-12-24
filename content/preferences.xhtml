@@ -1,0 +1,152 @@
+<!--
+  Zotero AI Metadata preference pane fragment.
+  Zotero parses this with MozXULElement.parseXULToFragment(), so it must be a
+  well-formed XML fragment: no XML declaration, no DOCTYPE, HTML via html:.
+  All logic lives in preferences.js.
+-->
+<vbox id="zotero-ai-metadata-prefs-root" class="aim-prefs-root"
+      xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+      xmlns:html="http://www.w3.org/1999/xhtml"
+      onload="Zotero.AIMetadataPrefs.init()">
+  <html:div class="main-section aim-panel" id="aim-panel">
+    <html:p class="aim-intro">
+      通过 OpenAI 兼容接口（DeepSeek、OpenAI / ChatGPT 或其它网关）识别 PDF 的标题、作者、DOI 等信息。
+      设置会自动保存。API Key 只保存在本机 Zotero 配置中，不会写入日志。
+    </html:p>
+
+    <html:div class="aim-section">
+      <html:div class="aim-section-title">一、文本识别 API</html:div>
+
+      <html:div class="aim-field">
+        <html:label for="aim-provider">服务商</html:label>
+        <html:select id="aim-provider" class="aim-select" data-pref="api.provider" data-kind="string">
+          <html:option value="deepseek">DeepSeek</html:option>
+          <html:option value="openai">OpenAI / ChatGPT</html:option>
+          <html:option value="custom">自定义（OpenAI 兼容接口）</html:option>
+        </html:select>
+        <html:div class="aim-help">选择预设会填入对应地址和常用模型；之后仍可手动修改。</html:div>
+      </html:div>
+
+      <html:div class="aim-grid">
+        <html:div class="aim-field">
+          <html:label for="aim-base-url">API 地址</html:label>
+          <html:input type="text" id="aim-base-url" class="aim-input" spellcheck="false"
+                      data-pref="api.baseUrl" data-kind="string"
+                      placeholder="https://api.deepseek.com"/>
+          <html:div class="aim-help">可填根地址、以 /v1 结尾的地址或完整的 /chat/completions 地址。</html:div>
+        </html:div>
+
+        <html:div class="aim-field">
+          <html:label for="aim-model">模型名</html:label>
+          <html:input type="text" id="aim-model" class="aim-input" spellcheck="false"
+                      data-pref="api.model" data-kind="string"
+                      placeholder="deepseek-chat"/>
+        </html:div>
+      </html:div>
+
+      <html:div class="aim-field">
+        <html:label for="aim-api-key">API Key</html:label>
+        <html:div class="aim-key-row">
+          <html:input type="password" id="aim-api-key" class="aim-input" autocomplete="off"
+                      spellcheck="false" data-pref="api.key" data-kind="string" placeholder="sk-..."/>
+          <html:button type="button" class="aim-button aim-toggle-key" data-target="aim-api-key">显示</html:button>
+        </html:div>
+        <html:div class="aim-help">仅发送到上面的 API 地址。DeepSeek Key 可在 platform.deepseek.com 获取。</html:div>
+      </html:div>
+
+      <html:div class="aim-test-row">
+        <html:button type="button" id="aim-test-button" class="aim-button">测试连接</html:button>
+        <html:span id="aim-test-result" class="aim-test-result"></html:span>
+      </html:div>
+      <html:div class="aim-help">测试只会发送一条固定的“pong”请求，不包含任何文献内容。</html:div>
+    </html:div>
+
+    <html:div class="aim-section">
+      <html:div class="aim-section-title">二、读取与写入</html:div>
+      <html:div class="aim-grid">
+        <html:div class="aim-field">
+          <html:label for="aim-read-max-pages">最多读取页数</html:label>
+          <html:input type="number" id="aim-read-max-pages" class="aim-input" min="2" max="60" step="1"
+                      data-pref="read.maxPages" data-kind="int" data-min="2" data-max="60" data-fallback="12"/>
+          <html:div class="aim-help">本次总共最多读取多少页；开头顺序读取的页数也计入其中。</html:div>
+        </html:div>
+
+        <html:div class="aim-field">
+          <html:label for="aim-read-front-pages">开头顺序读取页数</html:label>
+          <html:input type="number" id="aim-read-front-pages" class="aim-input" min="0" max="30" step="1"
+                      data-pref="read.frontPages" data-kind="int" data-min="0" data-max="30" data-fallback="10"/>
+          <html:div class="aim-help">先从第 1 页开始顺序向后读这么多页（默认 10 页）。读完仍未找到可检索信息，再从剩余页的首页、末页交替向中间读；设为 0 表示直接首尾交替读。</html:div>
+        </html:div>
+
+        <html:div class="aim-field">
+          <html:label for="aim-read-enrich-pages">识别后再补读页数</html:label>
+          <html:input type="number" id="aim-read-enrich-pages" class="aim-input" min="0" max="30" step="1"
+                      data-pref="read.enrichPages" data-kind="int" data-min="0" data-max="30" data-fallback="6"/>
+          <html:div class="aim-help">一旦识别到可检索信息，再额外读取前面的版权页、目录、前言等，尽量补全字段；0 表示找到后立即停止。</html:div>
+        </html:div>
+
+        <html:div class="aim-field">
+          <html:label for="aim-ocr-max-pages">OCR 最多页数</html:label>
+          <html:input type="number" id="aim-ocr-max-pages" class="aim-input" min="1" max="20" step="1"
+                      data-pref="ocr.maxPages" data-kind="int" data-min="1" data-max="20" data-fallback="4"/>
+          <html:div class="aim-help">仅在文字无法读取时，用视觉模型识别页面的最大页数。</html:div>
+        </html:div>
+      </html:div>
+
+      <html:label class="aim-check-line" for="aim-overwrite">
+        <html:input type="checkbox" id="aim-overwrite" data-pref="write.overwrite" data-kind="bool"/>
+        <html:span>覆盖已有字段（默认只补充空白字段）</html:span>
+      </html:label>
+
+      <html:label class="aim-check-line" for="aim-debug">
+        <html:input type="checkbox" id="aim-debug" data-pref="debug" data-kind="bool"/>
+        <html:span>在“帮助 → 调试输出日志”记录详细日志（不包含 API Key 和文献全文）</html:span>
+      </html:label>
+    </html:div>
+
+    <html:div class="aim-section">
+      <html:div class="aim-section-title">三、OCR / 视觉兜底（可选）</html:div>
+      <html:p class="aim-section-intro">
+        当 PDF 页面没有可读取的文字层时，插件会把页面渲染成图片交给视觉模型识别，并在本机解码页面中的二维码，把二维码内容一并交给文献识别模型。
+        地址、Key、模型留空时沿用上方 API 设置。DeepSeek 官方文本模型不接收图片；
+        如需 OCR，建议在这里单独填写一个支持图片输入的接口，例如 OpenAI 的 gpt-4o-mini 或兼容网关。
+      </html:p>
+
+      <html:label class="aim-check-line" for="aim-ocr-enabled">
+        <html:input type="checkbox" id="aim-ocr-enabled" data-pref="ocr.enabled" data-kind="bool"/>
+        <html:span>文字无法读取时启用视觉 OCR</html:span>
+      </html:label>
+
+      <html:div class="aim-grid">
+        <html:div class="aim-field">
+          <html:label for="aim-ocr-base-url">OCR API 地址（可选）</html:label>
+          <html:input type="text" id="aim-ocr-base-url" class="aim-input" spellcheck="false"
+                      data-pref="ocr.baseUrl" data-kind="string"
+                      placeholder="留空 = 使用上方 API 地址"/>
+        </html:div>
+
+        <html:div class="aim-field">
+          <html:label for="aim-ocr-model">OCR 模型（可选）</html:label>
+          <html:input type="text" id="aim-ocr-model" class="aim-input" spellcheck="false"
+                      data-pref="ocr.model" data-kind="string"
+                      placeholder="留空 = 使用上方模型"/>
+        </html:div>
+      </html:div>
+
+      <html:div class="aim-field">
+        <html:label for="aim-ocr-key">OCR API Key（可选）</html:label>
+        <html:div class="aim-key-row">
+          <html:input type="password" id="aim-ocr-key" class="aim-input" autocomplete="off"
+                      spellcheck="false" data-pref="ocr.key" data-kind="string"
+                      placeholder="留空 = 使用上方 API Key"/>
+          <html:button type="button" class="aim-button aim-toggle-key" data-target="aim-ocr-key">显示</html:button>
+        </html:div>
+      </html:div>
+    </html:div>
+
+    <html:p class="aim-footnote">
+      处理顺序：优先读取 PDF 文字层；先顺序读开头若干页，未找到可检索信息再从剩余页首尾交替读；得到可检索信息后，按“识别后再补读页数”补读少量页面以补全字段；文字不可用时才启用 OCR，并同时解码页面二维码。
+      识别结果会先显示预览，由你确认后再写入条目。
+    </html:p>
+  </html:div>
+</vbox>

@@ -1,0 +1,9 @@
+# Local test artifacts
+.tmp-*
+.tmp-test-deps/
+node_modules/
+*.log
+
+# OS / editor files
+.DS_Store
+Thumbs.db
